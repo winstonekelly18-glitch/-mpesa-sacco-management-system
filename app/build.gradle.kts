@@ -42,6 +42,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.constraintlayout)
     implementation(libs.recyclerview)
+    implementation("androidx.biometric:biometric:1.1.0")
 
     // Firebase
     implementation(libs.firebase.auth)
