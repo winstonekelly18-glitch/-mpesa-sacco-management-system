@@ -17,6 +17,7 @@ import com.example.mobile_basedsaccomanagement.R;
 import com.example.mobile_basedsaccomanagement.adapters.TransactionAdapter;
 import com.example.mobile_basedsaccomanagement.db.DatabaseHelper;
 import com.example.mobile_basedsaccomanagement.models.Transaction;
+import com.example.mobile_basedsaccomanagement.util.CsvExportUtil;
 import com.example.mobile_basedsaccomanagement.utils.SessionManager;
 
 import java.util.ArrayList;
@@ -130,5 +131,9 @@ public class TransactionsActivity extends AppCompatActivity {
 
         adapter = new TransactionAdapter(this, filteredTransactions);
         rvTransactionsList.setAdapter(adapter);
+    }
+
+    public void exportToCsv() {
+        CsvExportUtil.exportTransactionsToCsv(this, filteredTransactions);
     }
 }
