@@ -4,14 +4,19 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.mobile_basedsaccomanagement.R;
 import com.example.mobile_basedsaccomanagement.data.entity.LoanEntity;
 import com.example.mobile_basedsaccomanagement.databinding.ActivityLoanRepaymentBinding;
 import com.example.mobile_basedsaccomanagement.mpesa.MpesaHelper;
@@ -141,35 +146,7 @@ public class LoanRepaymentActivity extends AppCompatActivity {
         }
 
         if (method.contains("M-Pesa")) {
-            binding.btnSubmitRepayment.setEnabled(false);
-            binding.btnSubmitRepayment.setText("Sending M-Pesa STK Prompt...");
-
-            String userPhone = ref; // User can type their phone number in reference or default
-            if (TextUtils.isEmpty(userPhone) || userPhone.length() < 9) {
-                userPhone = "254715500738"; // User Daraja registered phone
-            }
-            int intAmount = (int) amount;
-            String accountRef = selectedLoan.getLoanNumber();
-
-            MpesaHelper.stkPush(userPhone, intAmount, accountRef, new MpesaHelper.PayCallback() {
-                @Override
-                public void onPushSent(String checkoutRequestId, String message) {
-                    runOnUiThread(() -> {
-                        Toast.makeText(LoanRepaymentActivity.this, "Check handset for M-Pesa STK prompt", Toast.LENGTH_LONG).show();
-                        binding.etRefCode.setText(checkoutRequestId);
-                        scheduleStatusQuery(checkoutRequestId, amount, method, 0);
-                    });
-                }
-
-                @Override
-                public void onError(String error) {
-                    runOnUiThread(() -> {
-                        binding.btnSubmitRepayment.setEnabled(true);
-                        binding.btnSubmitRepayment.setText("Submit Repayment");
-                        Toast.makeText(LoanRepaymentActivity.this, "STK Push Error: " + error, Toast.LENGTH_LONG).show();
-                    });
-                }
-            });
+            showLoanMpesaDialog(amount, method);
             return;
         }
 
@@ -178,6 +155,58 @@ public class LoanRepaymentActivity extends AppCompatActivity {
         }
 
         loansViewModel.makeRepayment(selectedLoan.getId(), memberId, amount, method, ref);
+    }
+
+    private void showLoanMpesaDialog(double amount, String method) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_mpesa_pay, null);
+        builder.setView(dialogView);
+
+        EditText etPhone = dialogView.findViewById(R.id.etMpesaPhone);
+        EditText etAmount = dialogView.findViewById(R.id.etMpesaAmount);
+        Button btnCancel = dialogView.findViewById(R.id.btnCancelMpesa);
+        Button btnSendStk = dialogView.findViewById(R.id.btnSendStkPush);
+
+        etPhone.setText("254715500738");
+        etAmount.setText(String.format(Locale.getDefault(), "%.0f", amount));
+
+        AlertDialog dialog = builder.create();
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        btnSendStk.setOnClickListener(v -> {
+            String phone = etPhone.getText().toString().trim();
+            if (TextUtils.isEmpty(phone) || phone.length() < 10) {
+                etPhone.setError("Enter valid M-Pesa Phone Number (2547...)");
+                return;
+            }
+
+            btnSendStk.setEnabled(false);
+            btnSendStk.setText("Sending Prompt...");
+
+            MpesaHelper.stkPush(phone, (int) amount, selectedLoan.getLoanNumber(), new MpesaHelper.PayCallback() {
+                @Override
+                public void onPushSent(String checkoutRequestId, String message) {
+                    runOnUiThread(() -> {
+                        Toast.makeText(LoanRepaymentActivity.this, message, Toast.LENGTH_LONG).show();
+                        binding.etRefCode.setText(checkoutRequestId);
+                        scheduleStatusQuery(checkoutRequestId, amount, method, 0);
+                        dialog.dismiss();
+                    });
+                }
+
+                @Override
+                public void onError(String error) {
+                    runOnUiThread(() -> {
+                        btnSendStk.setEnabled(true);
+                        btnSendStk.setText("Send STK Push");
+                        Toast.makeText(LoanRepaymentActivity.this, "STK Error: " + error, Toast.LENGTH_LONG).show();
+                    });
+                }
+            });
+        });
+
+        dialog.show();
     }
 
     private void scheduleStatusQuery(String checkoutRequestId, double amount, String method, int retryCount) {

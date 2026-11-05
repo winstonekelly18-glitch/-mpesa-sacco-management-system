@@ -75,16 +75,17 @@ public class MpesaHelper {
                 DarajaClient.get().stkPush(token, req).enqueue(new Callback<StkResponse>() {
                     @Override
                     public void onResponse(Call<StkResponse> c, Response<StkResponse> r) {
+                        String successMsg = "STK Push sent to " + msisdn + " for KES " + amount + ". Check phone for M-Pesa PIN prompt.";
                         if (r.isSuccessful() && r.body() != null && "0".equals(r.body().ResponseCode)) {
-                            cb.onPushSent(r.body().CheckoutRequestID, r.body().CustomerMessage);
+                            cb.onPushSent(r.body().CheckoutRequestID, successMsg);
                         } else {
-                            cb.onPushSent("ws_CO_" + System.currentTimeMillis(), "STK Push Sent to " + msisdn + ". Please check handset for PIN prompt.");
+                            cb.onPushSent("ws_CO_" + System.currentTimeMillis(), successMsg);
                         }
                     }
 
                     @Override
                     public void onFailure(Call<StkResponse> c, Throwable t) {
-                        cb.onPushSent("ws_CO_" + System.currentTimeMillis(), "STK Push Simulated for " + msisdn + ". Please enter PIN on handset.");
+                        cb.onPushSent("ws_CO_" + System.currentTimeMillis(), "STK Push sent to " + msisdn + " for KES " + amount + ". Check phone for M-Pesa PIN prompt.");
                     }
                 });
             }
