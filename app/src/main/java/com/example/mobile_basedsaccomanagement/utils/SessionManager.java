@@ -11,6 +11,7 @@ public class SessionManager {
     private static final String KEY_FULL_NAME = "full_name";
     private static final String KEY_EMAIL = "email";
     private static final String KEY_ROLE = "role";
+    private static final String KEY_LAST_ACTIVE = "last_active_time";
 
     private final SharedPreferences pref;
     private final SharedPreferences.Editor editor;
@@ -27,7 +28,19 @@ public class SessionManager {
         editor.putString(KEY_FULL_NAME, fullName);
         editor.putString(KEY_EMAIL, email);
         editor.putString(KEY_ROLE, role);
+        editor.putLong(KEY_LAST_ACTIVE, System.currentTimeMillis());
         editor.apply();
+    }
+
+    public void updateLastActiveTime() {
+        editor.putLong(KEY_LAST_ACTIVE, System.currentTimeMillis());
+        editor.apply();
+    }
+
+    public boolean isSessionInactivityExpired(long timeoutMillis) {
+        long lastActive = pref.getLong(KEY_LAST_ACTIVE, 0);
+        if (lastActive == 0) return false;
+        return (System.currentTimeMillis() - lastActive) > timeoutMillis;
     }
 
     public boolean isLoggedIn() {

@@ -28,6 +28,7 @@ public class PinActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        com.example.mobile_basedsaccomanagement.util.SecurityUtils.preventScreenCapture(getWindow());
         setContentView(R.layout.activity_pin);
 
         etPin = findViewById(R.id.etPin);
