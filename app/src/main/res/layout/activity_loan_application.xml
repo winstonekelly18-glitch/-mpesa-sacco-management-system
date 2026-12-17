@@ -209,11 +209,19 @@
         </com.google.android.material.card.MaterialCardView>
 
         <Button
+            android:id="@+id/btnOpenCalculator"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="🧮 Open Loan EMI &amp; Credit Calculator" />
+
+        <Button
             android:id="@+id/btnSubmitLoanApp"
             style="@style/PrimaryButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="12dp"
             android:layout_marginBottom="24dp"
             android:text="Submit Loan Application" />
 

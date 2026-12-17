@@ -79,6 +79,16 @@
                     android:textColor="@color/primary_navy"
                     android:textSize="10sp"
                     android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnDownloadStatement"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="📄 Download Official PDF Statement"
+                    android:textColor="@color/accent_green_light"
+                    android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

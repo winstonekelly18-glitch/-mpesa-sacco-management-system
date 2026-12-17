@@ -78,6 +78,7 @@ public class LoanApplicationActivity extends AppCompatActivity {
         });
 
         binding.btnSubmitLoanApp.setOnClickListener(v -> submitLoanApplication());
+        binding.btnOpenCalculator.setOnClickListener(v -> showLoanCalculatorDialog());
     }
 
     private void setupFrequenciesSpinner() {

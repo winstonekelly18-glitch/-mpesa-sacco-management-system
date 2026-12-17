@@ -53,6 +53,19 @@ public class ProfileActivity extends AppCompatActivity {
         binding.btnUpdateProfile.setOnClickListener(v -> performProfileUpdate());
         binding.btnChangePassword.setOnClickListener(v -> performChangePassword());
         binding.btnChangePhoto.setOnClickListener(v -> imagePickerLauncher.launch("image/*"));
+        binding.btnDownloadStatement.setOnClickListener(v -> downloadPdfStatement());
+    }
+
+    private void downloadPdfStatement() {
+        if (currentMember == null) return;
+        com.example.mobile_basedsaccomanagement.util.PdfStatementGenerator.generateStatement(
+                this,
+                currentMember.getFullName(),
+                currentMember.getMemberNumber(),
+                50000.0,
+                0.0,
+                null
+        );
     }
 
     private void observeViewModel(long userId) {
