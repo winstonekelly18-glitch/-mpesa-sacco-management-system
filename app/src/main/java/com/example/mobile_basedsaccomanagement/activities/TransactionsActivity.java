@@ -6,6 +6,7 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 
@@ -49,6 +50,11 @@ public class TransactionsActivity extends AppCompatActivity {
         etSearchTx = findViewById(R.id.etSearchTx);
         spTxFilter = findViewById(R.id.spTxFilter);
         rvTransactionsList = findViewById(R.id.rvTransactionsList);
+        Button btnExportCsv = findViewById(R.id.btnExportCsv);
+
+        if (btnExportCsv != null) {
+            btnExportCsv.setOnClickListener(v -> exportToCsv());
+        }
 
         rvTransactionsList.setLayoutManager(new LinearLayoutManager(this));
 
