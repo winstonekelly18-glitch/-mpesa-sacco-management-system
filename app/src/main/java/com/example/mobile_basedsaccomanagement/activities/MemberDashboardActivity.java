@@ -69,6 +69,8 @@ public class MemberDashboardActivity extends AppCompatActivity {
 
         rvRecentTransactions = findViewById(R.id.rvRecentTransactions);
         rvRecentTransactions.setLayoutManager(new LinearLayoutManager(this));
+        rvRecentTransactions.setHasFixedSize(true);
+        rvRecentTransactions.setItemViewCacheSize(10);
 
         // Navigation click listeners
         btnNotifications.setOnClickListener(v -> startActivity(new Intent(this, NotificationsActivity.class)));

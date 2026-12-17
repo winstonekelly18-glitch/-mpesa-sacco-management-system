@@ -57,6 +57,8 @@ public class TransactionsActivity extends AppCompatActivity {
         }
 
         rvTransactionsList.setLayoutManager(new LinearLayoutManager(this));
+        rvTransactionsList.setHasFixedSize(true);
+        rvTransactionsList.setItemViewCacheSize(20);
 
         String[] filters = {"All Types", "Deposits", "Withdrawals", "Loans", "Repayments", "Shares"};
         ArrayAdapter<String> filterAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, filters);
