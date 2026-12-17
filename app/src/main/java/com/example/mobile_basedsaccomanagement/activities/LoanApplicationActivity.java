@@ -12,6 +12,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.mobile_basedsaccomanagement.R;
 import com.example.mobile_basedsaccomanagement.data.entity.SaccoProductEntity;
 import com.example.mobile_basedsaccomanagement.databinding.ActivityLoanApplicationBinding;
 import com.example.mobile_basedsaccomanagement.util.LoanCalculator;
@@ -185,5 +186,43 @@ public class LoanApplicationActivity extends AppCompatActivity {
 
         long productId = selectedProduct != null ? selectedProduct.getId() : 1;
         loansViewModel.applyForLoan(memberId, productId, amount, duration, purpose, frequency);
+    }
+
+    public void showLoanCalculatorDialog() {
+        androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(this);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_loan_calculator, null);
+        builder.setView(dialogView);
+
+        android.widget.EditText etAmount = dialogView.findViewById(R.id.etCalcAmount);
+        android.widget.EditText etMonths = dialogView.findViewById(R.id.etCalcMonths);
+        android.widget.EditText etRate = dialogView.findViewById(R.id.etCalcRate);
+        android.widget.TextView tvEmi = dialogView.findViewById(R.id.tvCalcEmi);
+        android.widget.TextView tvTotal = dialogView.findViewById(R.id.tvCalcTotalRepay);
+        android.widget.TextView tvRating = dialogView.findViewById(R.id.tvCalcCreditRating);
+        android.widget.Button btnClose = dialogView.findViewById(R.id.btnCalcClose);
+        android.widget.Button btnCompute = dialogView.findViewById(R.id.btnCalcCompute);
+
+        androidx.appcompat.app.AlertDialog dialog = builder.create();
+
+        btnClose.setOnClickListener(v -> dialog.dismiss());
+
+        btnCompute.setOnClickListener(v -> {
+            try {
+                double amt = Double.parseDouble(etAmount.getText().toString().trim());
+                int mths = Integer.parseInt(etMonths.getText().toString().trim());
+                double rate = Double.parseDouble(etRate.getText().toString().trim());
+
+                LoanCalculator.LoanCalculationResult res = LoanCalculator.calculateFlatRateLoan(amt, rate, mths);
+                String rating = LoanCalculator.calculateCreditRating(amt * 0.4, 0, 2);
+
+                tvEmi.setText("KES " + String.format(Locale.getDefault(), "%,.2f", res.monthlyInstallment) + " / month");
+                tvTotal.setText("Total Repayment: KES " + String.format(Locale.getDefault(), "%,.2f", res.totalRepayment));
+                tvRating.setText("Credit Rating: " + rating);
+            } catch (Exception e) {
+                Toast.makeText(LoanApplicationActivity.this, "Invalid inputs", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        dialog.show();
     }
 }
